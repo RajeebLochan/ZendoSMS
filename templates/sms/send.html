@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Send SMS - SMS SaaS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">
+        <i class="bi bi-send"></i> Send SMS
+    </h1>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Message -->
+                        <div class="mb-3">
+                            <label for="message" class="form-label">
+                                <i class="bi bi-chat-left-text"></i> Message *
+                            </label>
+                            <textarea name="message" id="message" class="form-control" rows="5" 
+                                      maxlength="160" required placeholder="Type your message here..."></textarea>
+                            <small class="form-text text-muted">Maximum 160 characters</small>
+                        </div>
+                        
+                        <!-- Test SMS Option -->
+                        {% if can_send_test %}
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_test" name="is_test" 
+                                       onchange="toggleTestMode()">
+                                <label class="form-check-label" for="is_test">
+                                    <i class="bi bi-gift"></i> Send as Test SMS (Free - No credit deduction)
+                                </label>
+                            </div>
+                            <small class="text-muted">You can send 1 test SMS per day</small>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Recipients Section -->
+                        <div id="recipients-section">
+                            <!-- Single Phone Number -->
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">
+                                    <i class="bi bi-telephone"></i> Phone Number
+                                </label>
+                                <input type="text" name="phone" id="phone" class="form-control" 
+                                       placeholder="10-digit mobile number" pattern="[0-9]{10}">
+                                <small class="form-text text-muted">Enter 10-digit Indian mobile number</small>
+                            </div>
+                            
+                            <div class="text-center my-3">
+                                <strong>OR</strong>
+                            </div>
+                            
+                            <!-- Select from Contacts -->
+                            <div class="mb-3" id="contacts-section">
+                                <label class="form-label">
+                                    <i class="bi bi-people"></i> Select from Contacts
+                                </label>
+                                
+                                {% if contacts %}
+                                <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                    <div class="mb-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                onclick="selectAll()">Select All</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                                onclick="deselectAll()">Deselect All</button>
+                                    </div>
+                                    {% for contact in contacts %}
+                                    <div class="form-check">
+                                        <input class="form-check-input contact-checkbox" type="checkbox" 
+                                               name="contacts" value="{{ contact.id }}" 
+                                               id="contact_{{ contact.id }}">
+                                        <label class="form-check-label" for="contact_{{ contact.id }}">
+                                            <strong>{{ contact.name }}</strong> - {{ contact.phone }}
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <small class="form-text text-muted">
+                                    <span id="selected-count">0</span> contact(s) selected
+                                </small>
+                                {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> 
+                                    No contacts found. 
+                                    <a href="{% url 'contacts:add' %}" class="alert-link">Add contacts</a> or 
+                                    <a href="{% url 'contacts:import' %}" class="alert-link">import from file</a>.
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="bi bi-send"></i> Send SMS
+                            </button>
+                            <a href="{% url 'dashboard:home' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-info-circle"></i> Tips</h5>
+                    <ul class="small">
+                        <li>Enter phone number without country code (+91)</li>
+                        <li>Keep messages clear and concise (max 160 chars)</li>
+                        <li>You can send to multiple contacts at once</li>
+                        <li>Test SMS is free but limited to 1 per day</li>
+                        <li>Regular SMS will deduct credits from your plan</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-link-45deg"></i> Quick Links</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'contacts:add' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-person-plus"></i> Add Contact
+                        </a>
+                        <a href="{% url 'contacts:import' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-arrow-up"></i> Import Contacts
+                        </a>
+                        <a href="{% url 'sms:history' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-clock-history"></i> View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleTestMode() {
+    const isTest = document.getElementById('is_test').checked;
+    const contactsSection = document.getElementById('contacts-section');
+    
+    if (isTest) {
+        // Disable bulk selection for test SMS
+        contactsSection.style.display = 'none';
+        document.querySelectorAll('.contact-checkbox').forEach(cb => {
+            cb.checked = false;
+            cb.disabled = true;
+        });
+    } else {
+        contactsSection.style.display = 'block';
+        document.querySelectorAll('.contact-checkbox').forEach(cb => {
+            cb.disabled = false;
+        });
+    }
+}
+
+function selectAll() {
+    document.querySelectorAll('.contact-checkbox').forEach(cb => {
+        if (!cb.disabled) cb.checked = true;
+    });
+    updateSelectedCount();
+}
+
+function deselectAll() {
+    document.querySelectorAll('.contact-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    const count = document.querySelectorAll('.contact-checkbox:checked').length;
+    document.getElementById('selected-count').textContent = count;
+}
+
+// Update count on checkbox change
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.contact-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateSelectedCount);
+    });
+});
+</script>
+{% endblock %}

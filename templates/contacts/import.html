@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Contacts - SMS SaaS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">
+        <i class="bi bi-file-arrow-up"></i> Import Contacts
+    </h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary-custom text-white">
+                    <h5 class="mb-0"><i class="bi bi-filetype-csv"></i> Import from CSV</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="csv_file" class="form-label">Choose CSV File</label>
+                            <input type="file" name="csv_file" id="csv_file" 
+                                   class="form-control" accept=".csv" required>
+                            <small class="form-text text-muted">
+                                CSV file should have columns: name, phone, email (optional)
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary-custom w-100">
+                            <i class="bi bi-upload"></i> Upload CSV
+                        </button>
+                    </form>
+                    
+                    <div class="alert alert-info mt-3 mb-0">
+                        <strong>CSV Format Example:</strong>
+                        <pre class="mb-0 small">name,phone,email
+John Doe,9876543210,john@example.com
+Jane Smith,9123456789,jane@example.com</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-filetype-vcf"></i> Import from VCF</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="vcf_file" class="form-label">Choose VCF File</label>
+                            <input type="file" name="vcf_file" id="vcf_file" 
+                                   class="form-control" accept=".vcf" required>
+                            <small class="form-text text-muted">
+                                VCF (vCard) file exported from your phone or email
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-upload"></i> Upload VCF
+                        </button>
+                    </form>
+                    
+                    <div class="alert alert-info mt-3 mb-0">
+                        <strong>VCF Format:</strong>
+                        <p class="mb-0 small">
+                            VCF files contain vCard format. Most phones can export contacts as VCF.
+                            The importer will extract name (FN) and phone (TEL) fields.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Import Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <h6>CSV Import:</h6>
+                    <ul>
+                        <li>First row must be headers: <code>name,phone,email</code></li>
+                        <li>Phone numbers should be 10 digits (without country code)</li>
+                        <li>Email is optional</li>
+                        <li>Duplicate phone numbers will be skipped</li>
+                    </ul>
+                    
+                    <h6>VCF Import:</h6>
+                    <ul>
+                        <li>Export contacts from your phone as VCF/vCard</li>
+                        <li>The file will be parsed for FN (Full Name) and TEL (Phone) fields</li>
+                        <li>Multiple contacts in one VCF file are supported</li>
+                        <li>Duplicate phone numbers will be skipped</li>
+                    </ul>
+                    
+                    <h6>After Import:</h6>
+                    <ul>
+                        <li>You'll see a success message with import count</li>
+                        <li>Imported contacts will appear in your contacts list</li>
+                        <li>You can then send SMS to imported contacts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{% url 'contacts:list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Contacts
+        </a>
+        <a href="{% url 'contacts:add' %}" class="btn btn-primary-custom">
+            <i class="bi bi-person-plus"></i> Add Single Contact
+        </a>
+    </div>
+</div>
+{% endblock %}

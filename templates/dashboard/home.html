@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SMS SaaS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">
+        <i class="bi bi-speedometer2"></i> Dashboard
+    </h1>
+    
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-white-50">SMS Remaining</h6>
+                            <h2 class="card-title mb-0">
+                                {% if active_subscription %}
+                                    {{ active_subscription.sms_remaining }}
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <i class="bi bi-chat-left-text-fill" style="font-size: 48px; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-white-50">SMS Sent</h6>
+                            <h2 class="card-title mb-0">{{ total_sms_sent }}</h2>
+                        </div>
+                        <i class="bi bi-check-circle-fill" style="font-size: 48px; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 text-white-50">Total Contacts</h6>
+                            <h2 class="card-title mb-0">{{ total_contacts }}</h2>
+                        </div>
+                        <i class="bi bi-people-fill" style="font-size: 48px; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Plan -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary-custom text-white">
+                    <h5 class="mb-0"><i class="bi bi-badge-tm"></i> Active Plan</h5>
+                </div>
+                <div class="card-body">
+                    {% if active_subscription %}
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Plan:</strong> {{ active_subscription.plan.name }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>SMS Remaining:</strong> {{ active_subscription.sms_remaining }}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Valid Until:</strong> {{ active_subscription.end_date|date:"M d, Y" }}
+                            </div>
+                            <div class="col-md-3">
+                                <a href="{% url 'subscriptions:plan_list' %}" class="btn btn-sm btn-primary-custom">
+                                    Upgrade Plan
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            You don't have an active subscription. 
+                            <a href="{% url 'subscriptions:plan_list' %}" class="alert-link">Buy a plan now</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-send-fill text-primary-custom" style="font-size: 64px;"></i>
+                    <h4 class="card-title mt-3">Send SMS</h4>
+                    <p class="card-text">Send single or bulk SMS to your contacts</p>
+                    <a href="{% url 'sms:send' %}" class="btn btn-primary-custom">
+                        <i class="bi bi-send"></i> Send Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-person-lines-fill text-success" style="font-size: 64px;"></i>
+                    <h4 class="card-title mt-3">Manage Contacts</h4>
+                    <p class="card-text">Add, import, or manage your contact list</p>
+                    <a href="{% url 'contacts:list' %}" class="btn btn-success">
+                        <i class="bi bi-people"></i> View Contacts
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-file-earmark-text-fill text-info" style="font-size: 64px;"></i>
+                    <h4 class="card-title mt-3">SMS History</h4>
+                    <p class="card-text">View all your sent SMS history</p>
+                    <a href="{% url 'sms:history' %}" class="btn btn-info text-white">
+                        <i class="bi bi-clock-history"></i> View History
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-upload text-warning" style="font-size: 64px;"></i>
+                    <h4 class="card-title mt-3">Import Contacts</h4>
+                    <p class="card-text">Upload CSV or VCF files to import contacts</p>
+                    <a href="{% url 'contacts:import' %}" class="btn btn-warning">
+                        <i class="bi bi-file-arrow-up"></i> Import Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Test SMS Info -->
+    {% if can_send_test %}
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                <strong>Free Test SMS Available!</strong> 
+                You can send 1 free test SMS today. 
+                <a href="{% url 'sms:send' %}" class="alert-link">Send test SMS now</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

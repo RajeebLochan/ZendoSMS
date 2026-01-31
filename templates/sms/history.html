@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}SMS History - SMS SaaS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4">
+        <i class="bi bi-clock-history"></i> SMS History
+    </h1>
+    
+    {% if sms_logs %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Date & Time</th>
+                            <th>Phone Number</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in sms_logs %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ log.sent_at|date:"M d, Y H:i" }}</td>
+                            <td>
+                                <i class="bi bi-telephone"></i> {{ log.phone }}
+                            </td>
+                            <td>
+                                <small>{{ log.message|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                {% if log.status == 'sent' %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Sent
+                                </span>
+                                {% elif log.status == 'failed' %}
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Failed
+                                </span>
+                                {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock"></i> Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.is_test %}
+                                <span class="badge bg-info">
+                                    <i class="bi bi-gift"></i> Test
+                                </span>
+                                {% else %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-send"></i> Regular
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-success">{{ sms_logs|length }}</h3>
+                        <small class="text-muted">Total SMS</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-primary">
+                            {% widthratio sms_logs|length 1 1 %}
+                        </h3>
+                        <small class="text-muted">Sent</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-danger">0</h3>
+                        <small class="text-muted">Failed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3 class="text-info">
+                            {{ sms_logs|selectattr:"is_test"|list|length|default:0 }}
+                        </h3>
+                        <small class="text-muted">Test SMS</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 64px; color: #ccc;"></i>
+            <h4 class="mt-3">No SMS History</h4>
+            <p class="text-muted">You haven't sent any SMS yet.</p>
+            <a href="{% url 'sms:send' %}" class="btn btn-primary-custom">
+                <i class="bi bi-send"></i> Send Your First SMS
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="mt-3">
+        <a href="{% url 'dashboard:home' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        <a href="{% url 'sms:send' %}" class="btn btn-primary-custom">
+            <i class="bi bi-send"></i> Send New SMS
+        </a>
+    </div>
+</div>
+{% endblock %}
