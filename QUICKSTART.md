@@ -28,15 +28,15 @@ python manage.py createsuperuser
 
 ### 5. Configure Fast2SMS API Key (Important!)
 
-Edit `sms_saas/settings.py` line 127:
-```python
-FAST2SMS_API_KEY = 'YOUR_ACTUAL_API_KEY_HERE'
+Set it as an environment variable before starting the server:
+```bash
+export FAST2SMS_API_KEY='YOUR_ACTUAL_API_KEY_HERE'
 ```
 
 Get your API key from: https://www.fast2sms.com/
 - Sign up for free account
 - Get API key from dashboard
-- Replace the placeholder in settings.py
+- Set it in the `FAST2SMS_API_KEY` environment variable
 
 ### 6. Run Server
 ```bash

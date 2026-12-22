@@ -87,9 +87,9 @@ exit()
 
 ### Step 5: Configure Fast2SMS API Key
 
-Edit `sms_saas/settings.py`:
-```python
-FAST2SMS_API_KEY = 'YOUR_ACTUAL_API_KEY_HERE'
+Set it as an environment variable (do not put the real key in `settings.py`):
+```bash
+export FAST2SMS_API_KEY='YOUR_ACTUAL_API_KEY_HERE'
 ```
 
 Get your API key from: https://www.fast2sms.com/
@@ -204,8 +204,8 @@ DATABASES = {
 python manage.py collectstatic
 ```
 
-4. Set DEBUG = False in settings.py
-5. Configure ALLOWED_HOSTS
+4. Set the environment variables `DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY=<a long random value>`
+5. Set `DJANGO_ALLOWED_HOSTS` (comma-separated, e.g. `example.com,www.example.com`)
 6. Use a production server (Gunicorn, uWSGI)
 
 ## 🔧 Admin Panel
