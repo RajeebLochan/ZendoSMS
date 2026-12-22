@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from .models import Contact
 import csv
@@ -40,6 +41,7 @@ def add_contact(request):
 
 
 @login_required
+@require_POST
 def delete_contact(request, contact_id):
     """Delete a contact."""
     contact = get_object_or_404(Contact, id=contact_id, user=request.user)
