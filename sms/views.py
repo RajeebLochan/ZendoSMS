@@ -3,10 +3,21 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 from django.conf import settings
+from django.db.models import F
 from subscriptions.models import UserSubscription
 from contacts.models import Contact
 from .models import SMSLog, TestSMSLog
 from .utils import send_sms, send_bulk_sms, validate_phone_number
+
+
+def _send_form_context(user):
+    """Context needed to render the send form (contacts list, test SMS flag)."""
+    today = timezone.now().date()
+    test_log = TestSMSLog.objects.filter(user=user, sent_date=today).first()
+    return {
+        'contacts': Contact.objects.filter(user=user),
+        'can_send_test': not test_log or test_log.count < settings.MAX_TEST_SMS_PER_DAY,
+    }
 
 
 @login_required
@@ -18,14 +29,14 @@ def send_sms_view(request):
         
         if not message:
             messages.error(request, 'Message is required.')
-            return render(request, 'sms/send.html')
+            return render(request, 'sms/send.html', _send_form_context(request.user))
         
         # Handle test SMS
         if is_test:
             phone = request.POST.get('phone')
             if not phone:
                 messages.error(request, 'Phone number is required for test SMS.')
-                return render(request, 'sms/send.html')
+                return render(request, 'sms/send.html', _send_form_context(request.user))
             
             # Check if test SMS already sent today
             today = timezone.now().date()
@@ -40,7 +51,7 @@ def send_sms_view(request):
                     f'You have already sent {settings.MAX_TEST_SMS_PER_DAY} test SMS today. '
                     'Test SMS limit: 1 per day.'
                 )
-                return render(request, 'sms/send.html')
+                return render(request, 'sms/send.html', _send_form_context(request.user))
             
             # Send test SMS
             result = send_sms(request.user, phone, message, is_test=True)
@@ -83,14 +94,25 @@ def send_sms_view(request):
             phone_numbers.append(single_phone)
         
         # Bulk from contacts
-        selected_contacts = request.POST.getlist('contacts')
+        selected_contacts = [c for c in request.POST.getlist('contacts') if c.isdigit()]
         if selected_contacts:
             contacts = Contact.objects.filter(id__in=selected_contacts, user=request.user)
             phone_numbers.extend([c.phone for c in contacts])
         
+        # Send only once to each number (the same number may be typed in and
+        # also selected as a contact), so it is not charged twice.
+        unique_numbers = []
+        seen = set()
+        for phone in phone_numbers:
+            key = validate_phone_number(phone) or phone.strip()
+            if key not in seen:
+                seen.add(key)
+                unique_numbers.append(phone)
+        phone_numbers = unique_numbers
+        
         if not phone_numbers:
             messages.error(request, 'Please provide at least one phone number.')
-            return render(request, 'sms/send.html')
+            return render(request, 'sms/send.html', _send_form_context(request.user))
         
         # Check if enough SMS credits
         if len(phone_numbers) > active_subscription.sms_remaining:
@@ -99,14 +121,17 @@ def send_sms_view(request):
                 f'Insufficient SMS credits. You need {len(phone_numbers)} credits '
                 f'but only have {active_subscription.sms_remaining} remaining.'
             )
-            return render(request, 'sms/send.html')
+            return render(request, 'sms/send.html', _send_form_context(request.user))
         
         # Send SMS
         result = send_bulk_sms(request.user, phone_numbers, message, is_test=False)
         
-        # Deduct SMS credits
-        active_subscription.sms_remaining -= result['success']
-        active_subscription.save()
+        # Deduct SMS credits atomically so concurrent sends don't overwrite
+        # each other's deduction.
+        UserSubscription.objects.filter(pk=active_subscription.pk).update(
+            sms_remaining=F('sms_remaining') - result['success']
+        )
+        active_subscription.refresh_from_db(fields=['sms_remaining'])
         
         messages.success(
             request,
@@ -118,23 +143,7 @@ def send_sms_view(request):
         return redirect('sms:history')
     
     # GET request
-    contacts = Contact.objects.filter(user=request.user)
-    
-    # Check if can send test SMS
-    today = timezone.now().date()
-    test_log = TestSMSLog.objects.filter(
-        user=request.user,
-        sent_date=today
-    ).first()
-    
-    can_send_test = not test_log or test_log.count < settings.MAX_TEST_SMS_PER_DAY
-    
-    context = {
-        'contacts': contacts,
-        'can_send_test': can_send_test,
-    }
-    
-    return render(request, 'sms/send.html', context)
+    return render(request, 'sms/send.html', _send_form_context(request.user))
 
 
 @login_required
