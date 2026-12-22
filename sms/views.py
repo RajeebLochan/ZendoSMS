@@ -141,4 +141,10 @@ def send_sms_view(request):
 def sms_history(request):
     """Display SMS sending history."""
     sms_logs = SMSLog.objects.filter(user=request.user)
-    return render(request, 'sms/history.html', {'sms_logs': sms_logs})
+    context = {
+        'sms_logs': sms_logs,
+        'sent_count': sms_logs.filter(status='sent').count(),
+        'failed_count': sms_logs.filter(status='failed').count(),
+        'test_count': sms_logs.filter(is_test=True).count(),
+    }
+    return render(request, 'sms/history.html', context)
