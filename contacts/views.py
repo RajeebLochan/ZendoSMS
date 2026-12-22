@@ -63,20 +63,20 @@ def import_contacts(request):
         if 'csv_file' in request.FILES:
             csv_file = request.FILES['csv_file']
             
-            if not csv_file.name.endswith('.csv'):
+            if not csv_file.name.lower().endswith('.csv'):
                 messages.error(request, 'Please upload a CSV file.')
                 return render(request, 'contacts/import.html')
             
             try:
-                decoded_file = csv_file.read().decode('utf-8')
+                decoded_file = csv_file.read().decode('utf-8-sig')
                 io_string = io.StringIO(decoded_file)
                 reader = csv.DictReader(io_string)
                 
                 count = 0
                 for row in reader:
-                    name = row.get('name', '').strip()
-                    phone = row.get('phone', '').strip()
-                    email = row.get('email', '').strip()
+                    name = (row.get('name') or '').strip()
+                    phone = (row.get('phone') or '').strip()
+                    email = (row.get('email') or '').strip()
                     
                     if name and phone:
                         try:
@@ -100,7 +100,7 @@ def import_contacts(request):
         elif 'vcf_file' in request.FILES:
             vcf_file = request.FILES['vcf_file']
             
-            if not vcf_file.name.endswith('.vcf'):
+            if not vcf_file.name.lower().endswith('.vcf'):
                 messages.error(request, 'Please upload a VCF file.')
                 return render(request, 'contacts/import.html')
             
