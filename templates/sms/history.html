@@ -82,7 +82,7 @@
                 <div class="card text-center">
                     <div class="card-body">
                         <h3 class="text-primary">
-                            {% widthratio sms_logs|length 1 1 %}
+                            {{ sent_count }}
                         </h3>
                         <small class="text-muted">Sent</small>
                     </div>
@@ -91,7 +91,7 @@
             <div class="col-md-3">
                 <div class="card text-center">
                     <div class="card-body">
-                        <h3 class="text-danger">0</h3>
+                        <h3 class="text-danger">{{ failed_count }}</h3>
                         <small class="text-muted">Failed</small>
                     </div>
                 </div>
@@ -100,7 +100,7 @@
                 <div class="card text-center">
                     <div class="card-body">
                         <h3 class="text-info">
-                            {{ sms_logs|selectattr:"is_test"|list|length|default:0 }}
+                            {{ test_count }}
                         </h3>
                         <small class="text-muted">Test SMS</small>
                     </div>

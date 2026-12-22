@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 from django.utils import timezone
 from subscriptions.models import UserSubscription
 from sms.models import SMSLog, TestSMSLog
@@ -33,7 +34,10 @@ def dashboard_home(request):
         sent_date=today
     ).first()
     
-    can_send_test = test_sms_today is None
+    can_send_test = (
+        test_sms_today is None
+        or test_sms_today.count < settings.MAX_TEST_SMS_PER_DAY
+    )
     
     context = {
         'active_subscription': active_subscription,
